@@ -6,7 +6,7 @@
   const root = document.documentElement;
 
   // ---------- gentle entrance ----------
-  const reveals = document.querySelectorAll('.sec-head, .appeal-grid > *, .seva-card, .about-grid > *, .np-photo, .principles li, .act-head, .act-layout, .giver, .q-side, .q-list');
+  const reveals = document.querySelectorAll('.sec-head, .home-grid > *, .appeal-grid > *, .seva-card, .about-grid > *, .np-photo, .principles li, .act-head, .act-layout, .giver, .q-side, .q-list, .donate-grid > *, .tax-note');
   if ('IntersectionObserver' in window && !reduce) {
     reveals.forEach((el) => el.classList.add('reveal'));
     const io = new IntersectionObserver((entries) => {
@@ -76,6 +76,7 @@
   const plate = new Map(); // id -> { name, price, qty }
   const list = document.getElementById('plate-items');
   const empty = document.getElementById('plate-empty');
+  const qrAmount = document.getElementById('qr-amount');
   const total = document.getElementById('plate-total');
   const send = document.getElementById('plate-send');
   const nameField = document.getElementById('donor-name');
@@ -94,7 +95,7 @@
     lines.push(`Total: ${rupees(sum())}${freq() === 'monthly' ? ' a month' : ''}`);
     const n = nameField.value.trim();
     if (n) lines.push(`Name: ${n}`);
-    lines.push('Please share the UPI / bank details.');
+    lines.push('I will pay by UPI / bank transfer and share the payment screenshot here.');
     return lines.join('\n');
   };
   const updateLink = () => { if (sum()) send.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`; };
@@ -152,6 +153,7 @@
     const t = sum(), c = count();
     total.textContent = rupees(t) + (freq() === 'monthly' && t ? ' / month' : '');
     barTotal.textContent = rupees(t);
+    qrAmount.textContent = t ? `Pay ${rupees(t)}` : 'Pay any amount you wish';
     barCount.textContent = `${c} ${c === 1 ? 'seva' : 'sevas'}`;
     plateBar.hidden = t === 0;
     if (added && !reduce) { plateBar.classList.remove('bump'); void plateBar.offsetWidth; plateBar.classList.add('bump'); total.classList.add('bump'); setTimeout(() => total.classList.remove('bump'), 240); }
@@ -262,6 +264,19 @@
   next.addEventListener('click', () => show(at + 1));
   document.getElementById('viewer-close').addEventListener('click', () => viewer.close());
   document.querySelectorAll('.film, .pf-open').forEach((btn) => btn.addEventListener('click', () => open(btn)));
+
+  // ---------- copy bank details ----------
+  document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+    const text = btn.dataset.copy;
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const t = Object.assign(document.createElement('textarea'), { value: text });
+      document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    btn.textContent = 'Copied';
+    btn.classList.add('is-done');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 1600);
+  }));
 
   // ---------- scroll ----------
   let ticking = false;
